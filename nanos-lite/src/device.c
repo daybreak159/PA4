@@ -1,4 +1,5 @@
 #include "common.h"
+#include "proc.h"
 
 #define NAME(key) [_KEY_##key] = #key,
 
@@ -19,6 +20,11 @@ size_t events_read(void* buf, size_t len)
         {
             bool is_keydown = (key & 0x8000) != 0;
             key &= ~0x8000;
+            if (is_keydown && key == _KEY_F12)
+            {
+                switch_current_game();
+                Log("KEY DOWN: F12, switch current game");
+            }
             snprintf(event, sizeof(event), "k%c %s\n", is_keydown ? 'd' : 'u', keyname[key]);
             event_len = strlen(event);
         }

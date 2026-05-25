@@ -347,9 +347,9 @@ opcode_entry opcode_table[512] = {
         EMPTY,
         EMPTY,
         EMPTY,
-        /* 0x20 */ EMPTY,
+        /* 0x20 */ IDEX(mov_cr2r, mov_cr2r),
         EMPTY,
-        EMPTY,
+        IDEX(mov_r2cr, mov_r2cr),
         EMPTY,
         /* 0x24 */ EMPTY,
         EMPTY,
@@ -626,6 +626,9 @@ static inline void patch_opcode_table(void)
     opcode_table[0xe9] = (opcode_entry){decode_J, exec_jmp, 0};
     opcode_table[0xeb] = (opcode_entry){decode_J, exec_jmp, 1};
 
+    opcode_table[0x120] = (opcode_entry){decode_mov_cr2r, exec_mov_cr2r, 0};
+    opcode_table[0x122] = (opcode_entry){decode_mov_r2cr, exec_mov_r2cr, 0};
+
     opcode_table_gp3[0] = (opcode_entry){decode_test_I, exec_test, 0};
 
     initialized = true;
@@ -698,6 +701,8 @@ static inline void update_eip(void)
 
 void exec_wrapper(bool print_flag)
 {
+    void raise_intr(uint8_t NO, vaddr_t ret_addr);
+
 #ifdef DEBUG
     decoding.p = decoding.asm_buf;
     decoding.p += sprintf(decoding.p, "%8x:   ", cpu.eip);
@@ -719,6 +724,12 @@ void exec_wrapper(bool print_flag)
 #endif
 
     update_eip();
+    if (cpu.INTR && cpu.IF)
+    {
+        cpu.INTR = false;
+        raise_intr(32, cpu.eip);
+        update_eip();
+    }
 
 #ifdef DIFF_TEST
     void difftest_step(uint32_t);

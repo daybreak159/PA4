@@ -8,6 +8,7 @@ void raise_intr(uint8_t NO, vaddr_t ret_addr)
     rtl_push(&cpu.cs);
     rtl_li(&t0, ret_addr);
     rtl_push(&t0);
+    cpu.IF = 0;
 
     vaddr_t gate_addr = cpu.idtr.base + NO * 8;
     Assert(gate_addr + 7 <= cpu.idtr.base + cpu.idtr.limit, "interrupt vector 0x%02x is out of IDT limit", NO);
@@ -18,4 +19,4 @@ void raise_intr(uint8_t NO, vaddr_t ret_addr)
     decoding.jmp_eip = (offset_high << 16) | offset_low;
 }
 
-void dev_raise_intr() {}
+void dev_raise_intr() { cpu.INTR = true; }

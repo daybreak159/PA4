@@ -14,7 +14,22 @@ void* new_page(void)
 void free_page(void* p) { panic("not implement yet"); }
 
 /* The brk() system call handler. */
-int mm_brk(uint32_t new_brk) { return 0; }
+int mm_brk(uint32_t new_brk)
+{
+    if (new_brk == 0) { return 0; }
+    if (current == NULL) { return 0; }
+
+    uintptr_t target = PGROUNDUP(new_brk);
+    while (current->max_brk < target)
+    {
+        void* pa = new_page();
+        memset(pa, 0, PGSIZE);
+        _map(&current->as, (void*)current->max_brk, pa);
+        current->max_brk += PGSIZE;
+    }
+    current->cur_brk = new_brk;
+    return 0;
+}
 
 void init_mm()
 {

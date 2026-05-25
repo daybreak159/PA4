@@ -120,6 +120,9 @@ static inline void restart()
     cpu.eip = ENTRY_START;
     cpu.cs     = 8;
     cpu.eflags = 0x2;
+    cpu.CR0    = 0x60000011;
+    cpu.CR3    = 0;
+    cpu.INTR   = false;
 
 #ifdef DIFF_TEST
     init_qemu_reg();

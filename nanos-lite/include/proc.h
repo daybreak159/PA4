@@ -21,4 +21,8 @@ typedef union
 
 extern PCB* current;
 
+void     load_prog(const char* filename);
+_RegSet* schedule(_RegSet* prev);
+void     switch_current_game(void);
+
 #endif

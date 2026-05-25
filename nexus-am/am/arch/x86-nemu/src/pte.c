@@ -1,4 +1,5 @@
 #include <x86.h>
+#include <string.h>
 
 #define PG_ALIGN __attribute((aligned(PGSIZE)))
 
@@ -62,11 +63,40 @@ void _release(_Protect* p) {}
 
 void _switch(_Protect* p) { set_cr3(p->ptr); }
 
-void _map(_Protect* p, void* va, void* pa) {}
+void _map(_Protect* p, void* va, void* pa)
+{
+    PDE* pdir = (PDE*)p->ptr;
+    PTE* ptab;
+
+    if ((pdir[PDX(va)] & PTE_P) == 0)
+    {
+        ptab = (PTE*)palloc_f();
+        memset(ptab, 0, PGSIZE);
+        pdir[PDX(va)] = (uintptr_t)ptab | PTE_P | PTE_W | PTE_U;
+    }
+    else { ptab = (PTE*)PTE_ADDR(pdir[PDX(va)]); }
+
+    ptab[PTX(va)] = (uintptr_t)pa | PTE_P | PTE_W | PTE_U;
+}
 
 void _unmap(_Protect* p, void* va) {}
 
 _RegSet* _umake(_Protect* p, _Area ustack, _Area kstack, void* entry, char* const argv[], char* const envp[])
 {
-    return NULL;
+    (void)p;
+    (void)kstack;
+
+    uintptr_t* frame = (uintptr_t*)ustack.end;
+    *--frame = (uintptr_t)envp;
+    *--frame = (uintptr_t)argv;
+    *--frame = 0;
+    *--frame = 0;
+
+    _RegSet* tf = (_RegSet*)((uintptr_t)frame - sizeof(_RegSet));
+    memset(tf, 0, sizeof(*tf));
+    tf->eip    = (uintptr_t)entry;
+    tf->cs     = 8;
+    tf->eflags = 0x2 | FL_IF;
+    tf->esp    = (uintptr_t)frame;
+    return tf;
 }
