@@ -6,7 +6,7 @@ static PCB pcb[MAX_NR_PROC];
 static int nr_proc = 0;
 PCB*       current = NULL;
 static int current_game = 0;
-static int tick_count   = 0;
+static int sched_count  = 0;
 
 uintptr_t loader(_Protect* as, const char* filename);
 
@@ -41,11 +41,16 @@ _RegSet* schedule(_RegSet* prev)
 
     if (nr_proc >= 3)
     {
-        tick_count++;
-        if (current != &pcb[current_game] || tick_count % 80 != 0) { current = &pcb[current_game]; }
+        sched_count++;
+        if (current != &pcb[current_game] || sched_count % 80 != 0) { current = &pcb[current_game]; }
         else { current = &pcb[1]; }
     }
-    else if (nr_proc >= 2) { current = (current == &pcb[0]) ? &pcb[1] : &pcb[0]; }
+    else if (nr_proc >= 2)
+    {
+        sched_count++;
+        if (current != &pcb[0] || sched_count % 80 != 0) { current = &pcb[0]; }
+        else { current = &pcb[1]; }
+    }
     else { current = &pcb[0]; }
 
     _switch(&current->as);
