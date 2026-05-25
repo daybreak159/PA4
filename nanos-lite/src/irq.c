@@ -5,12 +5,14 @@ extern _RegSet* schedule(_RegSet* prev);
 
 static _RegSet* do_event(_Event e, _RegSet* r)
 {
+    static int irq_time_count = 0;
+
     switch (e.event)
     {
         case _EVENT_SYSCALL: return do_syscall(r);
         case _EVENT_TRAP: return schedule(r);
         case _EVENT_IRQ_TIME:
-            printf("event: IRQ_TIME\n");
+            if ((irq_time_count++ % 20) == 0) { printf("event: IRQ_TIME\n"); }
             return schedule(r);
         default: panic("Unhandled event ID = %d", e.event);
     }
