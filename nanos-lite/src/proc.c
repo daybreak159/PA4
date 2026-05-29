@@ -7,6 +7,7 @@ static int nr_proc = 0;
 PCB*       current = NULL;
 static int current_game = 0;
 static int sched_count  = 0;
+static uintptr_t last_as_ptr = 0;
 
 uintptr_t loader(_Protect* as, const char* filename);
 
@@ -53,7 +54,11 @@ _RegSet* schedule(_RegSet* prev)
     }
     else { current = &pcb[0]; }
 
-    Log("ptr=0x%x", (uint32_t)current->as.ptr);
+    if ((uintptr_t)current->as.ptr != last_as_ptr)
+    {
+        last_as_ptr = (uintptr_t)current->as.ptr;
+        Log("ptr=0x%x", (uint32_t)last_as_ptr);
+    }
     _switch(&current->as);
     return current->tf;
 }
