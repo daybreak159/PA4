@@ -15,7 +15,7 @@ static _RegSet* do_event(_Event e, _RegSet* r)
         case _EVENT_TRAP: return schedule(r);
         case _EVENT_IRQ_TIME:
             irq_time_count++;
-            if (irq_time_count % 20 == 0) { printf("event: IRQ_TIME\n"); }
+            if (irq_time_count % 100 == 0) { printf("event: IRQ_TIME\n"); }
             return schedule(r);
         default: panic("Unhandled event ID = %d", e.event);
     }
