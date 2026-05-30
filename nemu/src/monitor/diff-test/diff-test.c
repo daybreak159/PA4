@@ -35,6 +35,16 @@ void diff_test_skip_nemu() { is_skip_nemu = true; }
         regs.cs  = cpu.cs;     \
     } while (0)
 
+static bool check_reg(const char* name, uint32_t nemu, uint32_t qemu, uint32_t eip)
+{
+    if (nemu == qemu) { return false; }
+
+    printf("DiffTest mismatch at eip = 0x%08x: %s, NEMU = 0x%08x, QEMU = 0x%08x\n", eip, name, nemu, qemu);
+    return true;
+}
+
+#define CHECK_REG(reg) (diff |= check_reg(#reg, cpu.reg, r.reg, eip))
+
 static uint8_t mbr[] = {
     // start16:
     0xfa,  // cli
@@ -219,9 +229,15 @@ void difftest_step(uint32_t eip)
     gdb_si();
     gdb_getregs(&r);
 
-    // TODO: Check the registers state with QEMU.
-    // Set `diff` as `true` if they are not the same.
-    TODO();
+    CHECK_REG(eax);
+    CHECK_REG(ecx);
+    CHECK_REG(edx);
+    CHECK_REG(ebx);
+    CHECK_REG(esp);
+    CHECK_REG(ebp);
+    CHECK_REG(esi);
+    CHECK_REG(edi);
+    CHECK_REG(eip);
 
     if (diff) { nemu_state = NEMU_END; }
 }
